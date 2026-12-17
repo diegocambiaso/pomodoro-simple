@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>25:00 · Enfoque — Pomodoro</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <main class="app" data-mode="focus">
+    <section class="card" aria-label="Temporizador Pomodoro">
+      <header class="header">
+        <h1 class="title">Pomodoro</h1>
+        <button
+          id="btn-sound"
+          type="button"
+          class="icon-btn"
+          aria-pressed="true"
+          aria-label="Silenciar sonido"
+          title="Silenciar sonido"
+        >
+          <svg class="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </header>
+
+      <div class="mode-selector" role="tablist" aria-label="Modo del temporizador">
+        <button
+          id="mode-focus"
+          type="button"
+          class="mode-btn"
+          data-mode="focus"
+          role="tab"
+          aria-selected="true"
+        >
+          <span class="mode-btn__label">Enfoque</span>
+          <span class="mode-btn__time">25 min</span>
+        </button>
+        <button
+          id="mode-break"
+          type="button"
+          class="mode-btn"
+          data-mode="break"
+          role="tab"
+          aria-selected="false"
+        >
+          <span class="mode-btn__label">Descanso</span>
+          <span class="mode-btn__time">5 min</span>
+        </button>
+      </div>
+
+      <div class="timer-wrapper" id="timer-wrapper">
+        <svg class="progress-ring" viewBox="0 0 260 260" aria-hidden="true">
+          <circle class="progress-ring__track" cx="130" cy="130" r="116"></circle>
+          <circle id="progress-circle" class="progress-ring__fill" cx="130" cy="130" r="116"></circle>
+        </svg>
+        <div class="timer-content">
+          <span id="mode-status" class="mode-status">Enfoque</span>
+          <div id="timer-display" class="timer-display" role="timer" aria-live="off">25:00</div>
+        </div>
+      </div>
+
+      <div id="notification-banner" class="notification" role="status" aria-live="polite" hidden>
+        <span id="notification-text" class="notification__text"></span>
+        <button
+          id="btn-close-notification"
+          type="button"
+          class="notification__close"
+          aria-label="Cerrar aviso"
+          title="Cerrar aviso"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="controls">
+        <button id="btn-start" type="button" class="btn btn--primary">Iniciar</button>
+        <button id="btn-pause" type="button" class="btn btn--secondary" disabled>Pausar</button>
+        <button id="btn-reset" type="button" class="btn btn--ghost">Reiniciar</button>
+      </div>
+
+      <footer class="stats" aria-label="Progreso diario">
+        <div class="stats__row">
+          <span class="stats__label">Sesiones completadas hoy</span>
+          <span id="session-count" class="stats__count">0</span>
+        </div>
+        <div id="session-dots" class="stats__dots" aria-hidden="true"></div>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
