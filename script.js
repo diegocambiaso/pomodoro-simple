@@ -1,26 +1,33 @@
 'use strict';
 
 (() => {
+  const DEFAULT_MINUTES = {
+    focus: 25,
+    break: 5,
+  };
+  const MIN_MINUTES = 1;
+  const MAX_MINUTES = 90;
+
   const MODES = {
     focus: {
       label: 'Enfoque',
-      durationSeconds: 25 * 60,
-      finishedMessage: '¡Sesión de enfoque completada! Tómate un descanso de 5 minutos.',
     },
     break: {
       label: 'Descanso',
-      durationSeconds: 5 * 60,
       finishedMessage: '¡Descanso terminado! Listo para otra sesión de enfoque.',
     },
   };
 
   const STORAGE_KEY = 'pomodoro_sessions_today_v1';
+  const SETTINGS_STORAGE_KEY = 'pomodoro_durations_v1';
   const RING_RADIUS = 116;
   const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
   const MAX_VISIBLE_DOTS = 8;
 
   const appEl = document.querySelector('.app');
   const modeButtons = document.querySelectorAll('.mode-btn');
+  const modeFocusTimeEl = document.getElementById('mode-focus-time');
+  const modeBreakTimeEl = document.getElementById('mode-break-time');
   const timerWrapperEl = document.getElementById('timer-wrapper');
   const timerDisplayEl = document.getElementById('timer-display');
   const modeStatusEl = document.getElementById('mode-status');
@@ -29,14 +36,25 @@
   const btnPause = document.getElementById('btn-pause');
   const btnReset = document.getElementById('btn-reset');
   const btnSound = document.getElementById('btn-sound');
+  const btnSettings = document.getElementById('btn-settings');
+  const settingsPanelEl = document.getElementById('settings-panel');
+  const inputFocusMinutesEl = document.getElementById('input-focus-minutes');
+  const inputBreakMinutesEl = document.getElementById('input-break-minutes');
+  const settingsFeedbackEl = document.getElementById('settings-feedback');
+  const btnSettingsDefaults = document.getElementById('btn-settings-defaults');
   const notificationBannerEl = document.getElementById('notification-banner');
   const notificationTextEl = document.getElementById('notification-text');
   const btnCloseNotification = document.getElementById('btn-close-notification');
   const sessionCountEl = document.getElementById('session-count');
   const sessionDotsEl = document.getElementById('session-dots');
 
+  let durations = {
+    focus: DEFAULT_MINUTES.focus,
+    break: DEFAULT_MINUTES.break,
+  };
   let currentMode = 'focus';
-  let remainingMs = MODES[currentMode].durationSeconds * 1000;
+  let activeSessionDurationMs = durations[currentMode] * 60 * 1000;
+  let remainingMs = activeSessionDurationMs;
   let endTime = null;
   let timerId = null;
   let isRunning = false;
@@ -44,6 +62,98 @@
   let soundEnabled = true;
   let audioCtx = null;
   let sessionsToday = 0;
+
+  function isValidMinutesValue(value) {
+    return typeof value === 'number' && Number.isInteger(value) && value >= MIN_MINUTES && value <= MAX_MINUTES;
+  }
+
+  function parseMinutesInput(rawValue) {
+    const trimmed = String(rawValue ?? '').trim();
+    if (!trimmed) {
+      return null;
+    }
+    const parsed = Number(trimmed);
+    if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < MIN_MINUTES || parsed > MAX_MINUTES) {
+      return null;
+    }
+    return parsed;
+  }
+
+  function loadDurations() {
+    const fallback = {
+      focus: DEFAULT_MINUTES.focus,
+      break: DEFAULT_MINUTES.break,
+    };
+    try {
+      const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+      if (!raw) {
+        return fallback;
+      }
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') {
+        return fallback;
+      }
+      return {
+        focus: isValidMinutesValue(parsed.focus) ? parsed.focus : DEFAULT_MINUTES.focus,
+        break: isValidMinutesValue(parsed.break) ? parsed.break : DEFAULT_MINUTES.break,
+      };
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveDurations(nextDurations) {
+    try {
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
+        focus: nextDurations.focus,
+        break: nextDurations.break,
+      }));
+    } catch {
+      // Ignorar si el almacenamiento está restringido o lleno
+    }
+  }
+
+  function syncSettingsInputs() {
+    inputFocusMinutesEl.value = String(durations.focus);
+    inputBreakMinutesEl.value = String(durations.break);
+  }
+
+  function clearSettingsErrors() {
+    inputFocusMinutesEl.classList.remove('is-invalid');
+    inputBreakMinutesEl.classList.remove('is-invalid');
+    inputFocusMinutesEl.removeAttribute('aria-invalid');
+    inputBreakMinutesEl.removeAttribute('aria-invalid');
+  }
+
+  function showSettingsFeedback(message, isError = false) {
+    settingsFeedbackEl.textContent = message;
+    settingsFeedbackEl.classList.toggle('is-error', isError);
+    settingsFeedbackEl.hidden = false;
+  }
+
+  function clearSettingsFeedback() {
+    settingsFeedbackEl.textContent = '';
+    settingsFeedbackEl.classList.remove('is-error');
+    settingsFeedbackEl.hidden = true;
+  }
+
+  function renderModeDurations() {
+    modeFocusTimeEl.textContent = `${durations.focus} min`;
+    modeBreakTimeEl.textContent = `${durations.break} min`;
+    syncSettingsInputs();
+  }
+
+  function getModeDurationMs(mode = currentMode) {
+    return durations[mode] * 60 * 1000;
+  }
+
+  function getFinishedMessage(mode) {
+    if (mode === 'focus') {
+      const unit = durations.break === 1 ? 'minuto' : 'minutos';
+      return `¡Sesión de enfoque completada! Tómate un descanso de ${durations.break} ${unit}.`;
+    }
+    return MODES.break.finishedMessage;
+  }
 
   function getTodayLocalKey() {
     const now = new Date();
@@ -172,10 +282,6 @@
     return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
   }
 
-  function getTotalDurationMs() {
-    return MODES[currentMode].durationSeconds * 1000;
-  }
-
   function showNotification(message) {
     notificationTextEl.textContent = message;
     notificationBannerEl.hidden = false;
@@ -188,14 +294,14 @@
   }
 
   function updateProgressRing() {
-    const totalMs = getTotalDurationMs();
+    const totalMs = activeSessionDurationMs;
     const ratio = totalMs > 0 ? Math.max(0, Math.min(1, remainingMs / totalMs)) : 0;
     const offset = RING_CIRCUMFERENCE * (1 - ratio);
     progressCircleEl.style.strokeDashoffset = String(offset);
   }
 
   function updateUI() {
-    const totalMs = getTotalDurationMs();
+    const totalMs = activeSessionDurationMs;
     const visibleSeconds = Math.ceil(remainingMs / 1000);
     const formatted = formatTime(visibleSeconds);
     const modeLabel = MODES[currentMode].label;
@@ -239,7 +345,7 @@
     }
 
     timerWrapperEl.classList.add('is-finished');
-    showNotification(MODES[currentMode].finishedMessage);
+    showNotification(getFinishedMessage(currentMode));
     playGentleChime(currentMode);
     updateUI();
   }
@@ -264,7 +370,8 @@
       ensureAudioContext();
     }
     if (remainingMs <= 0) {
-      remainingMs = getTotalDurationMs();
+      activeSessionDurationMs = getModeDurationMs();
+      remainingMs = activeSessionDurationMs;
     }
     isFinished = false;
     hideNotification();
@@ -294,7 +401,8 @@
     isRunning = false;
     isFinished = false;
     endTime = null;
-    remainingMs = getTotalDurationMs();
+    activeSessionDurationMs = getModeDurationMs();
+    remainingMs = activeSessionDurationMs;
     hideNotification();
     updateUI();
   }
@@ -308,7 +416,8 @@
     isFinished = false;
     endTime = null;
     currentMode = newMode;
-    remainingMs = getTotalDurationMs();
+    activeSessionDurationMs = getModeDurationMs();
+    remainingMs = activeSessionDurationMs;
     appEl.dataset.mode = newMode;
 
     modeButtons.forEach((button) => {
@@ -318,6 +427,98 @@
 
     hideNotification();
     updateUI();
+  }
+
+  function setSettingsPanelOpen(open) {
+    settingsPanelEl.hidden = !open;
+    btnSettings.setAttribute('aria-expanded', String(open));
+    clearSettingsErrors();
+    clearSettingsFeedback();
+    syncSettingsInputs();
+    if (open && typeof inputFocusMinutesEl.focus === 'function') {
+      inputFocusMinutesEl.focus();
+    }
+  }
+
+  function toggleSettingsPanel() {
+    setSettingsPanelOpen(settingsPanelEl.hidden);
+  }
+
+  function applyDurations(nextFocus, nextBreak, reason = 'saved') {
+    const prevCurrentDurationMs = getModeDurationMs(currentMode);
+    durations = {
+      focus: nextFocus,
+      break: nextBreak,
+    };
+    saveDurations(durations);
+    renderModeDurations();
+
+    if (!isRunning) {
+      const nextCurrentDurationMs = getModeDurationMs(currentMode);
+      const shouldSyncTimer = nextCurrentDurationMs !== prevCurrentDurationMs
+        || remainingMs === prevCurrentDurationMs
+        || isFinished;
+
+      if (shouldSyncTimer) {
+        isFinished = false;
+        activeSessionDurationMs = nextCurrentDurationMs;
+        remainingMs = activeSessionDurationMs;
+        hideNotification();
+      }
+      updateUI();
+
+      if (reason === 'defaults') {
+        showSettingsFeedback(`Duraciones restablecidas a ${DEFAULT_MINUTES.focus} y ${DEFAULT_MINUTES.break} min.`);
+      } else {
+        showSettingsFeedback('Duraciones guardadas.');
+      }
+      return;
+    }
+
+    showSettingsFeedback('Guardado. Se aplicará al reiniciar o iniciar la siguiente sesión.');
+  }
+
+  function handleSettingsSubmit(event) {
+    event.preventDefault();
+    clearSettingsErrors();
+
+    const focusValue = parseMinutesInput(inputFocusMinutesEl.value);
+    const breakValue = parseMinutesInput(inputBreakMinutesEl.value);
+
+    let hasError = false;
+    if (focusValue === null) {
+      inputFocusMinutesEl.classList.add('is-invalid');
+      inputFocusMinutesEl.setAttribute('aria-invalid', 'true');
+      hasError = true;
+    }
+    if (breakValue === null) {
+      inputBreakMinutesEl.classList.add('is-invalid');
+      inputBreakMinutesEl.setAttribute('aria-invalid', 'true');
+      hasError = true;
+    }
+
+    if (hasError) {
+      showSettingsFeedback(`Ingresa minutos enteros entre ${MIN_MINUTES} y ${MAX_MINUTES}.`, true);
+      return;
+    }
+
+    applyDurations(focusValue, breakValue, 'saved');
+  }
+
+  function handleSettingsDefaults() {
+    clearSettingsErrors();
+    inputFocusMinutesEl.value = String(DEFAULT_MINUTES.focus);
+    inputBreakMinutesEl.value = String(DEFAULT_MINUTES.break);
+    applyDurations(DEFAULT_MINUTES.focus, DEFAULT_MINUTES.break, 'defaults');
+  }
+
+  function handleSettingsKeydown(event) {
+    if (event.key === 'Escape' && !settingsPanelEl.hidden) {
+      setSettingsPanelOpen(false);
+      if (typeof btnSettings.focus === 'function') {
+        btnSettings.focus();
+      }
+    }
   }
 
   function toggleSound() {
@@ -335,6 +536,11 @@
     progressCircleEl.style.strokeDasharray = String(RING_CIRCUMFERENCE);
     progressCircleEl.style.strokeDashoffset = '0';
 
+    durations = loadDurations();
+    activeSessionDurationMs = getModeDurationMs();
+    remainingMs = activeSessionDurationMs;
+    renderModeDurations();
+
     sessionsToday = loadSessionsToday();
     renderSessionStats();
     updateUI();
@@ -349,6 +555,10 @@
     btnPause.addEventListener('click', pauseTimer);
     btnReset.addEventListener('click', resetTimer);
     btnSound.addEventListener('click', toggleSound);
+    btnSettings.addEventListener('click', toggleSettingsPanel);
+    settingsPanelEl.addEventListener('submit', handleSettingsSubmit);
+    settingsPanelEl.addEventListener('keydown', handleSettingsKeydown);
+    btnSettingsDefaults.addEventListener('click', handleSettingsDefaults);
     btnCloseNotification.addEventListener('click', hideNotification);
   }
 

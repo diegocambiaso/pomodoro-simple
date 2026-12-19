@@ -81,6 +81,12 @@ body {
   justify-content: space-between;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .title {
   margin: 0;
   font-size: 1.125rem;
@@ -113,6 +119,90 @@ body {
 .notification__close:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.icon-btn[aria-expanded="true"] {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
+  animation: fade-slide-in 0.2s ease;
+}
+
+.settings-panel[hidden] {
+  display: none;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.settings-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.settings-input {
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.2s ease;
+}
+
+.settings-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.settings-input.is-invalid {
+  border-color: #c0392b;
+}
+
+.settings-feedback {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.settings-feedback[hidden] {
+  display: none;
+}
+
+.settings-feedback.is-error {
+  color: #b93829;
+  font-weight: 500;
+}
+
+.settings-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .icon-btn[aria-pressed="true"] .icon-sound-off,
@@ -372,6 +462,12 @@ body {
   color: var(--text);
 }
 
+.btn--sm {
+  padding: 0.5rem 0.85rem;
+  font-size: 0.8125rem;
+  border-radius: 10px;
+}
+
 .stats {
   padding-top: 1.125rem;
   border-top: 1px solid var(--border);
@@ -438,6 +534,18 @@ body {
     flex-direction: column;
     gap: 0.1rem;
     padding: 0.5rem;
+  }
+
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-actions {
+    justify-content: stretch;
+  }
+
+  .settings-actions .btn--sm {
+    flex: 1 1 auto;
   }
 
   .controls {

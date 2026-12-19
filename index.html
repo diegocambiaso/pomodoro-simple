@@ -12,26 +12,64 @@
     <section class="card" aria-label="Temporizador Pomodoro">
       <header class="header">
         <h1 class="title">Pomodoro</h1>
-        <button
-          id="btn-sound"
-          type="button"
-          class="icon-btn"
-          aria-pressed="true"
-          aria-label="Silenciar sonido"
-          title="Silenciar sonido"
-        >
-          <svg class="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-          </svg>
-          <svg class="icon-sound-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
-        </button>
+        <div class="header-actions">
+          <button
+            id="btn-settings"
+            type="button"
+            class="icon-btn"
+            aria-expanded="false"
+            aria-controls="settings-panel"
+            aria-label="Configurar duraciones"
+            title="Configurar duraciones"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="10" y2="7"></line>
+              <line x1="14" y1="7" x2="20" y2="7"></line>
+              <circle cx="12" cy="7" r="2"></circle>
+              <line x1="4" y1="17" x2="7" y2="17"></line>
+              <line x1="11" y1="17" x2="20" y2="17"></line>
+              <circle cx="9" cy="17" r="2"></circle>
+            </svg>
+          </button>
+          <button
+            id="btn-sound"
+            type="button"
+            class="icon-btn"
+            aria-pressed="true"
+            aria-label="Silenciar sonido"
+            title="Silenciar sonido"
+          >
+            <svg class="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg class="icon-sound-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+        </div>
       </header>
+
+      <form id="settings-panel" class="settings-panel" aria-label="Configuración de duraciones" hidden novalidate>
+        <div class="settings-grid">
+          <div class="settings-field">
+            <label class="settings-label" for="input-focus-minutes">Enfoque (min)</label>
+            <input id="input-focus-minutes" name="focusMinutes" class="settings-input" type="number" min="1" max="90" step="1" inputmode="numeric" value="25" required>
+          </div>
+          <div class="settings-field">
+            <label class="settings-label" for="input-break-minutes">Descanso (min)</label>
+            <input id="input-break-minutes" name="breakMinutes" class="settings-input" type="number" min="1" max="90" step="1" inputmode="numeric" value="5" required>
+          </div>
+        </div>
+        <p id="settings-feedback" class="settings-feedback" role="status" aria-live="polite" hidden></p>
+        <div class="settings-actions">
+          <button id="btn-settings-defaults" type="button" class="btn btn--ghost btn--sm">Valores por defecto</button>
+          <button id="btn-settings-save" type="submit" class="btn btn--primary btn--sm">Guardar</button>
+        </div>
+      </form>
 
       <div class="mode-selector" role="tablist" aria-label="Modo del temporizador">
         <button
@@ -43,7 +81,7 @@
           aria-selected="true"
         >
           <span class="mode-btn__label">Enfoque</span>
-          <span class="mode-btn__time">25 min</span>
+          <span id="mode-focus-time" class="mode-btn__time">25 min</span>
         </button>
         <button
           id="mode-break"
@@ -54,7 +92,7 @@
           aria-selected="false"
         >
           <span class="mode-btn__label">Descanso</span>
-          <span class="mode-btn__time">5 min</span>
+          <span id="mode-break-time" class="mode-btn__time">5 min</span>
         </button>
       </div>
 
