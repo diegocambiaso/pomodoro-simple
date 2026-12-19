@@ -468,6 +468,13 @@ body {
   border-radius: 10px;
 }
 
+.btn--xs {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border-radius: 8px;
+}
+
 .stats {
   padding-top: 1.125rem;
   border-top: 1px solid var(--border);
@@ -481,6 +488,14 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+}
+
+.stats__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .stats__label {

@@ -47,6 +47,7 @@
   const btnCloseNotification = document.getElementById('btn-close-notification');
   const sessionCountEl = document.getElementById('session-count');
   const sessionDotsEl = document.getElementById('session-dots');
+  const btnResetSessions = document.getElementById('btn-reset-sessions');
 
   let durations = {
     focus: DEFAULT_MINUTES.focus,
@@ -61,6 +62,7 @@
   let isFinished = false;
   let soundEnabled = true;
   let audioCtx = null;
+  let sessionsDate = getTodayLocalKey();
   let sessionsToday = 0;
 
   function isValidMinutesValue(value) {
@@ -194,6 +196,7 @@
 
   function renderSessionStats() {
     sessionCountEl.textContent = String(sessionsToday);
+    btnResetSessions.disabled = sessionsToday === 0;
     sessionDotsEl.innerHTML = '';
 
     if (sessionsToday === 0) {
@@ -221,8 +224,20 @@
   }
 
   function incrementSessionsToday() {
-    sessionsToday = loadSessionsToday() + 1;
+    const today = getTodayLocalKey();
+    if (today !== sessionsDate) {
+      sessionsDate = today;
+      sessionsToday = 0;
+    }
+    sessionsToday += 1;
     saveSessionsToday(sessionsToday);
+    renderSessionStats();
+  }
+
+  function resetSessionsToday() {
+    sessionsDate = getTodayLocalKey();
+    sessionsToday = 0;
+    saveSessionsToday(0);
     renderSessionStats();
   }
 
@@ -541,6 +556,7 @@
     remainingMs = activeSessionDurationMs;
     renderModeDurations();
 
+    sessionsDate = getTodayLocalKey();
     sessionsToday = loadSessionsToday();
     renderSessionStats();
     updateUI();
@@ -560,6 +576,7 @@
     settingsPanelEl.addEventListener('keydown', handleSettingsKeydown);
     btnSettingsDefaults.addEventListener('click', handleSettingsDefaults);
     btnCloseNotification.addEventListener('click', hideNotification);
+    btnResetSessions.addEventListener('click', resetSessionsToday);
   }
 
   init();

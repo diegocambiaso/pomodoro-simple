@@ -134,7 +134,17 @@
           <span class="stats__label">Sesiones completadas hoy</span>
           <span id="session-count" class="stats__count">0</span>
         </div>
-        <div id="session-dots" class="stats__dots" aria-hidden="true"></div>
+        <div class="stats__footer">
+          <div id="session-dots" class="stats__dots" aria-hidden="true"></div>
+          <button
+            id="btn-reset-sessions"
+            type="button"
+            class="btn btn--ghost btn--xs"
+            aria-label="Reiniciar contador de sesiones"
+            title="Reiniciar contador a 0"
+            disabled
+          >Reiniciar contador</button>
+        </div>
       </footer>
     </section>
   </main>
