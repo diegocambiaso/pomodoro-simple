@@ -11,9 +11,11 @@
   const MODES = {
     focus: {
       label: 'Enfoque',
+      themeColor: '#c8553d',
     },
     break: {
       label: 'Descanso',
+      themeColor: '#2f856b',
       finishedMessage: '¡Descanso terminado! Listo para otra sesión de enfoque.',
     },
   };
@@ -25,6 +27,7 @@
   const MAX_VISIBLE_DOTS = 8;
 
   const appEl = document.querySelector('.app');
+  const themeColorMetaEl = document.querySelector('meta[name="theme-color"]');
   const modeButtons = document.querySelectorAll('.mode-btn');
   const modeFocusTimeEl = document.getElementById('mode-focus-time');
   const modeBreakTimeEl = document.getElementById('mode-break-time');
@@ -422,6 +425,28 @@
     updateUI();
   }
 
+  function updateThemeColor() {
+    if (themeColorMetaEl && MODES[currentMode]?.themeColor) {
+      themeColorMetaEl.setAttribute('content', MODES[currentMode].themeColor);
+    }
+  }
+
+  function registerServiceWorker() {
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+      return;
+    }
+    const register = () => {
+      navigator.serviceWorker.register('./service-worker.js').catch(() => {
+        // Ignorar errores de registro (por ejemplo, al abrir mediante file://)
+      });
+    };
+    if (document.readyState === 'complete') {
+      register();
+    } else {
+      window.addEventListener('load', register);
+    }
+  }
+
   function switchMode(newMode) {
     if (!MODES[newMode] || newMode === currentMode) {
       return;
@@ -434,6 +459,7 @@
     activeSessionDurationMs = getModeDurationMs();
     remainingMs = activeSessionDurationMs;
     appEl.dataset.mode = newMode;
+    updateThemeColor();
 
     modeButtons.forEach((button) => {
       const isSelected = button.dataset.mode === newMode;
@@ -559,6 +585,7 @@
     sessionsDate = getTodayLocalKey();
     sessionsToday = loadSessionsToday();
     renderSessionStats();
+    updateThemeColor();
     updateUI();
 
     modeButtons.forEach((button) => {
@@ -577,6 +604,8 @@
     btnSettingsDefaults.addEventListener('click', handleSettingsDefaults);
     btnCloseNotification.addEventListener('click', hideNotification);
     btnResetSessions.addEventListener('click', resetSessionsToday);
+
+    registerServiceWorker();
   }
 
   init();
